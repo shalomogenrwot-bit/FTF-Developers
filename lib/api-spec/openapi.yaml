@@ -1,22 +1,41 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: School Management SaaS API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: schools
+    description: School tenant management
+  - name: students
+    description: Student records
+  - name: staff
+    description: Staff management
+  - name: classes
+    description: Class and stream management
+  - name: subjects
+    description: Subject management
+  - name: attendance
+    description: Attendance tracking
+  - name: fees
+    description: Fee management
+  - name: grades
+    description: Report cards and grades
+  - name: notifications
+    description: SMS notifications
+  - name: dashboard
+    description: Dashboard summaries and analytics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +43,713 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # --- Schools ---
+  /schools:
+    get:
+      operationId: listSchools
+      tags: [schools]
+      summary: List all schools
+      responses:
+        "200":
+          description: List of schools
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/School"
+    post:
+      operationId: createSchool
+      tags: [schools]
+      summary: Register a new school
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SchoolInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/School"
+
+  /schools/{id}:
+    get:
+      operationId: getSchool
+      tags: [schools]
+      summary: Get school by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: School details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/School"
+    patch:
+      operationId: updateSchool
+      tags: [schools]
+      summary: Update school
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SchoolUpdate"
+      responses:
+        "200":
+          description: Updated school
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/School"
+
+  # --- Students ---
+  /schools/{schoolId}/students:
+    get:
+      operationId: listStudents
+      tags: [students]
+      summary: List students in a school
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Student"
+    post:
+      operationId: createStudent
+      tags: [students]
+      summary: Enroll a new student
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentInput"
+      responses:
+        "201":
+          description: Created student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /schools/{schoolId}/students/{id}:
+    get:
+      operationId: getStudent
+      tags: [students]
+      summary: Get student details
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+    patch:
+      operationId: updateStudent
+      tags: [students]
+      summary: Update student record
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentUpdate"
+      responses:
+        "200":
+          description: Updated student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+    delete:
+      operationId: deleteStudent
+      tags: [students]
+      summary: Remove student
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # --- Staff ---
+  /schools/{schoolId}/staff:
+    get:
+      operationId: listStaff
+      tags: [staff]
+      summary: List staff members
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of staff
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StaffMember"
+    post:
+      operationId: createStaff
+      tags: [staff]
+      summary: Add a staff member
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffInput"
+      responses:
+        "201":
+          description: Created staff member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffMember"
+
+  /schools/{schoolId}/staff/{id}:
+    get:
+      operationId: getStaffMember
+      tags: [staff]
+      summary: Get staff member details
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Staff member details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffMember"
+    patch:
+      operationId: updateStaff
+      tags: [staff]
+      summary: Update staff member
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffUpdate"
+      responses:
+        "200":
+          description: Updated staff member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffMember"
+    delete:
+      operationId: deleteStaff
+      tags: [staff]
+      summary: Remove staff member
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # --- Classes ---
+  /schools/{schoolId}/classes:
+    get:
+      operationId: listClasses
+      tags: [classes]
+      summary: List classes in a school
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of classes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SchoolClass"
+    post:
+      operationId: createClass
+      tags: [classes]
+      summary: Create a class
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SchoolClassInput"
+      responses:
+        "201":
+          description: Created class
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchoolClass"
+
+  # --- Subjects ---
+  /schools/{schoolId}/subjects:
+    get:
+      operationId: listSubjects
+      tags: [subjects]
+      summary: List subjects in a school
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of subjects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Subject"
+    post:
+      operationId: createSubject
+      tags: [subjects]
+      summary: Create a subject
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubjectInput"
+      responses:
+        "201":
+          description: Created subject
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subject"
+
+  # --- Attendance ---
+  /schools/{schoolId}/attendance:
+    get:
+      operationId: listAttendance
+      tags: [attendance]
+      summary: List attendance records
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Attendance records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AttendanceRecord"
+    post:
+      operationId: markAttendance
+      tags: [attendance]
+      summary: Mark attendance
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttendanceInput"
+      responses:
+        "201":
+          description: Attendance marked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceRecord"
+
+  /schools/{schoolId}/attendance/summary:
+    get:
+      operationId: getAttendanceSummary
+      tags: [attendance]
+      summary: Get attendance summary by class/date range
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Attendance summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceSummary"
+
+  # --- Fees ---
+  /schools/{schoolId}/fees:
+    get:
+      operationId: listFees
+      tags: [fees]
+      summary: List fee records
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Fee records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FeeRecord"
+    post:
+      operationId: createFee
+      tags: [fees]
+      summary: Create a fee record
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeeInput"
+      responses:
+        "201":
+          description: Created fee record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeeRecord"
+
+  /schools/{schoolId}/fees/{id}/pay:
+    post:
+      operationId: recordPayment
+      tags: [fees]
+      summary: Record a fee payment
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentInput"
+      responses:
+        "200":
+          description: Updated fee record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeeRecord"
+
+  /schools/{schoolId}/fees/summary:
+    get:
+      operationId: getFeeSummary
+      tags: [fees]
+      summary: Get fee collection summary
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Fee summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeeSummary"
+
+  # --- Grades / Report Cards ---
+  /schools/{schoolId}/grades:
+    get:
+      operationId: listGrades
+      tags: [grades]
+      summary: List grade records
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Grade records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GradeRecord"
+    post:
+      operationId: createGrade
+      tags: [grades]
+      summary: Enter a grade
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GradeInput"
+      responses:
+        "201":
+          description: Created grade
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GradeRecord"
+
+  /schools/{schoolId}/grades/{id}:
+    patch:
+      operationId: updateGrade
+      tags: [grades]
+      summary: Update a grade
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GradeUpdate"
+      responses:
+        "200":
+          description: Updated grade
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GradeRecord"
+
+  # --- SMS Notifications ---
+  /schools/{schoolId}/notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List sent notifications
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notification history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+    post:
+      operationId: sendNotification
+      tags: [notifications]
+      summary: Send an SMS notification
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationInput"
+      responses:
+        "201":
+          description: Notification sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+  # --- Dashboard ---
+  /schools/{schoolId}/dashboard:
+    get:
+      operationId: getDashboard
+      tags: [dashboard]
+      summary: Get school dashboard summary
+      parameters:
+        - name: schoolId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dashboard summary data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/overview:
+    get:
+      operationId: getSaasOverview
+      tags: [dashboard]
+      summary: SaaS admin overview across all schools
+      responses:
+        "200":
+          description: Platform-wide stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SaasOverview"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +760,761 @@ components:
       required:
         - status
 
+    School:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        address:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        plan:
+          type: string
+          enum: [small, medium, large]
+        status:
+          type: string
+          enum: [active, suspended, trial]
+        monthlyFee:
+          type: integer
+        logoUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - plan
+        - status
+        - monthlyFee
+        - createdAt
+
+    SchoolInput:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        plan:
+          type: string
+          enum: [small, medium, large]
+        logoUrl:
+          type: ["string", "null"]
+      required:
+        - name
+        - plan
+
+    SchoolUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        plan:
+          type: string
+          enum: [small, medium, large]
+        status:
+          type: string
+          enum: [active, suspended, trial]
+        logoUrl:
+          type: ["string", "null"]
+
+    Student:
+      type: object
+      properties:
+        id:
+          type: integer
+        schoolId:
+          type: integer
+        classId:
+          type: ["integer", "null"]
+        admissionNumber:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        gender:
+          type: string
+          enum: [male, female, other]
+        dateOfBirth:
+          type: ["string", "null"]
+        parentName:
+          type: string
+        parentPhone:
+          type: string
+        parentEmail:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, graduated, withdrawn]
+        enrolledAt:
+          type: string
+        className:
+          type: ["string", "null"]
+      required:
+        - id
+        - schoolId
+        - admissionNumber
+        - firstName
+        - lastName
+        - gender
+        - parentName
+        - parentPhone
+        - status
+        - enrolledAt
+
+    StudentInput:
+      type: object
+      properties:
+        classId:
+          type: ["integer", "null"]
+        admissionNumber:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        gender:
+          type: string
+          enum: [male, female, other]
+        dateOfBirth:
+          type: ["string", "null"]
+        parentName:
+          type: string
+        parentPhone:
+          type: string
+        parentEmail:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+      required:
+        - admissionNumber
+        - firstName
+        - lastName
+        - gender
+        - parentName
+        - parentPhone
+
+    StudentUpdate:
+      type: object
+      properties:
+        classId:
+          type: ["integer", "null"]
+        firstName:
+          type: string
+        lastName:
+          type: string
+        gender:
+          type: string
+          enum: [male, female, other]
+        dateOfBirth:
+          type: ["string", "null"]
+        parentName:
+          type: string
+        parentPhone:
+          type: string
+        parentEmail:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, graduated, withdrawn]
+
+    StaffMember:
+      type: object
+      properties:
+        id:
+          type: integer
+        schoolId:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          type: string
+          enum: [teacher, admin, headteacher, accountant, librarian, other]
+        phone:
+          type: string
+        email:
+          type: ["string", "null"]
+        subjectId:
+          type: ["integer", "null"]
+        subjectName:
+          type: ["string", "null"]
+        salary:
+          type: ["integer", "null"]
+        status:
+          type: string
+          enum: [active, on_leave, terminated]
+        joinedAt:
+          type: string
+      required:
+        - id
+        - schoolId
+        - firstName
+        - lastName
+        - role
+        - phone
+        - status
+        - joinedAt
+
+    StaffInput:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          type: string
+          enum: [teacher, admin, headteacher, accountant, librarian, other]
+        phone:
+          type: string
+        email:
+          type: ["string", "null"]
+        subjectId:
+          type: ["integer", "null"]
+        salary:
+          type: ["integer", "null"]
+      required:
+        - firstName
+        - lastName
+        - role
+        - phone
+
+    StaffUpdate:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          type: string
+          enum: [teacher, admin, headteacher, accountant, librarian, other]
+        phone:
+          type: string
+        email:
+          type: ["string", "null"]
+        subjectId:
+          type: ["integer", "null"]
+        salary:
+          type: ["integer", "null"]
+        status:
+          type: string
+          enum: [active, on_leave, terminated]
+
+    SchoolClass:
+      type: object
+      properties:
+        id:
+          type: integer
+        schoolId:
+          type: integer
+        name:
+          type: string
+        stream:
+          type: ["string", "null"]
+        year:
+          type: integer
+        teacherId:
+          type: ["integer", "null"]
+        teacherName:
+          type: ["string", "null"]
+        studentCount:
+          type: integer
+      required:
+        - id
+        - schoolId
+        - name
+        - year
+        - studentCount
+
+    SchoolClassInput:
+      type: object
+      properties:
+        name:
+          type: string
+        stream:
+          type: ["string", "null"]
+        year:
+          type: integer
+        teacherId:
+          type: ["integer", "null"]
+      required:
+        - name
+        - year
+
+    Subject:
+      type: object
+      properties:
+        id:
+          type: integer
+        schoolId:
+          type: integer
+        name:
+          type: string
+        code:
+          type: ["string", "null"]
+      required:
+        - id
+        - schoolId
+        - name
+
+    SubjectInput:
+      type: object
+      properties:
+        name:
+          type: string
+        code:
+          type: ["string", "null"]
+      required:
+        - name
+
+    AttendanceRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        schoolId:
+          type: integer
+        studentId:
+          type: integer
+        classId:
+          type: integer
+        date:
+          type: string
+        status:
+          type: string
+          enum: [present, absent, late, excused]
+        notes:
+          type: ["string", "null"]
+        studentName:
+          type: ["string", "null"]
+        className:
+          type: ["string", "null"]
+      required:
+        - id
+        - schoolId
+        - studentId
+        - classId
+        - date
+        - status
+
+    AttendanceInput:
+      type: object
+      properties:
+        studentId:
+          type: integer
+        classId:
+          type: integer
+        date:
+          type: string
+        status:
+          type: string
+          enum: [present, absent, late, excused]
+        notes:
+          type: ["string", "null"]
+      required:
+        - studentId
+        - classId
+        - date
+        - status
+
+    AttendanceSummary:
+      type: object
+      properties:
+        totalDays:
+          type: integer
+        presentCount:
+          type: integer
+        absentCount:
+          type: integer
+        lateCount:
+          type: integer
+        attendanceRate:
+          type: number
+        byClass:
+          type: array
+          items:
+            type: object
+            properties:
+              classId:
+                type: integer
+              className:
+                type: string
+              presentRate:
+                type: number
+              totalStudents:
+                type: integer
+            required:
+              - classId
+              - className
+              - presentRate
+              - totalStudents
+      required:
+        - totalDays
+        - presentCount
+        - absentCount
+        - lateCount
+        - attendanceRate
+        - byClass
+
+    FeeRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        schoolId:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: ["string", "null"]
+        description:
+          type: string
+        term:
+          type: string
+        amount:
+          type: integer
+        paidAmount:
+          type: integer
+        balance:
+          type: integer
+        status:
+          type: string
+          enum: [unpaid, partial, paid]
+        dueDate:
+          type: ["string", "null"]
+        paidAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - schoolId
+        - studentId
+        - description
+        - term
+        - amount
+        - paidAmount
+        - balance
+        - status
+        - createdAt
+
+    FeeInput:
+      type: object
+      properties:
+        studentId:
+          type: integer
+        description:
+          type: string
+        term:
+          type: string
+        amount:
+          type: integer
+        dueDate:
+          type: ["string", "null"]
+      required:
+        - studentId
+        - description
+        - term
+        - amount
+
+    PaymentInput:
+      type: object
+      properties:
+        amount:
+          type: integer
+        notes:
+          type: ["string", "null"]
+      required:
+        - amount
+
+    FeeSummary:
+      type: object
+      properties:
+        totalBilled:
+          type: integer
+        totalCollected:
+          type: integer
+        totalBalance:
+          type: integer
+        collectionRate:
+          type: number
+        paidCount:
+          type: integer
+        unpaidCount:
+          type: integer
+        partialCount:
+          type: integer
+        recentPayments:
+          type: array
+          items:
+            type: object
+            properties:
+              studentName:
+                type: string
+              amount:
+                type: integer
+              paidAt:
+                type: string
+            required:
+              - studentName
+              - amount
+              - paidAt
+      required:
+        - totalBilled
+        - totalCollected
+        - totalBalance
+        - collectionRate
+        - paidCount
+        - unpaidCount
+        - partialCount
+        - recentPayments
+
+    GradeRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        schoolId:
+          type: integer
+        studentId:
+          type: integer
+        subjectId:
+          type: integer
+        classId:
+          type: integer
+        term:
+          type: string
+        marks:
+          type: number
+        totalMarks:
+          type: number
+        grade:
+          type: string
+        remarks:
+          type: ["string", "null"]
+        studentName:
+          type: ["string", "null"]
+        subjectName:
+          type: ["string", "null"]
+        className:
+          type: ["string", "null"]
+      required:
+        - id
+        - schoolId
+        - studentId
+        - subjectId
+        - classId
+        - term
+        - marks
+        - totalMarks
+        - grade
+
+    GradeInput:
+      type: object
+      properties:
+        studentId:
+          type: integer
+        subjectId:
+          type: integer
+        classId:
+          type: integer
+        term:
+          type: string
+        marks:
+          type: number
+        totalMarks:
+          type: number
+        remarks:
+          type: ["string", "null"]
+      required:
+        - studentId
+        - subjectId
+        - classId
+        - term
+        - marks
+        - totalMarks
+
+    GradeUpdate:
+      type: object
+      properties:
+        marks:
+          type: number
+        totalMarks:
+          type: number
+        remarks:
+          type: ["string", "null"]
+
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+        schoolId:
+          type: integer
+        message:
+          type: string
+        recipientType:
+          type: string
+          enum: [all_parents, class_parents, individual]
+        classId:
+          type: ["integer", "null"]
+        recipientCount:
+          type: integer
+        status:
+          type: string
+          enum: [sent, pending, failed]
+        sentAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - schoolId
+        - message
+        - recipientType
+        - recipientCount
+        - status
+        - createdAt
+
+    NotificationInput:
+      type: object
+      properties:
+        message:
+          type: string
+        recipientType:
+          type: string
+          enum: [all_parents, class_parents, individual]
+        classId:
+          type: ["integer", "null"]
+        studentIds:
+          type: array
+          items:
+            type: integer
+      required:
+        - message
+        - recipientType
+
+    DashboardSummary:
+      type: object
+      properties:
+        schoolId:
+          type: integer
+        schoolName:
+          type: string
+        totalStudents:
+          type: integer
+        totalStaff:
+          type: integer
+        totalClasses:
+          type: integer
+        todayAttendanceRate:
+          type: number
+        feesCollectedThisTerm:
+          type: integer
+        feesOutstandingThisTerm:
+          type: integer
+        recentNotifications:
+          type: integer
+        enrollmentByClass:
+          type: array
+          items:
+            type: object
+            properties:
+              className:
+                type: string
+              count:
+                type: integer
+            required:
+              - className
+              - count
+        monthlyFeeCollection:
+          type: array
+          items:
+            type: object
+            properties:
+              month:
+                type: string
+              collected:
+                type: integer
+            required:
+              - month
+              - collected
+      required:
+        - schoolId
+        - schoolName
+        - totalStudents
+        - totalStaff
+        - totalClasses
+        - todayAttendanceRate
+        - feesCollectedThisTerm
+        - feesOutstandingThisTerm
+        - recentNotifications
+        - enrollmentByClass
+        - monthlyFeeCollection
+
+    SaasOverview:
+      type: object
+      properties:
+        totalSchools:
+          type: integer
+        activeSchools:
+          type: integer
+        trialSchools:
+          type: integer
+        totalStudents:
+          type: integer
+        totalStaff:
+          type: integer
+        monthlyRevenue:
+          type: integer
+        revenueByPlan:
+          type: array
+          items:
+            type: object
+            properties:
+              plan:
+                type: string
+              count:
+                type: integer
+              revenue:
+                type: integer
+            required:
+              - plan
+              - count
+              - revenue
+        recentSchools:
+          type: array
+          items:
+            $ref: "#/components/schemas/School"
+      required:
+        - totalSchools
+        - activeSchools
+        - trialSchools
+        - totalStudents
+        - totalStaff
+        - monthlyRevenue
+        - revenueByPlan
+        - recentSchools

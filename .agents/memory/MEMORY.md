@@ -1,0 +1,1 @@
+- [School SaaS routing](school-saas-routing.md) — dashboard router must mount at both "/dashboard" and "/" for /schools/:id/dashboard and /dashboard/overview paths
